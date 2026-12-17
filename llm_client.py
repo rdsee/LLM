@@ -2,7 +2,6 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-
 base_url = 'https://generativelanguage.googleapis.com/v1beta/openai/'
 model = 'gemini-3.5-flash-lite'
 
@@ -11,17 +10,14 @@ api_key = os.getenv("GEMINI_API_KEY")
 
 client = OpenAI(api_key=api_key, base_url=base_url)
 
-def chat(prompt):
+def chat(system_prompt, user_prompt, response_format="text"):
     response = client.chat.completions.create(
         model=model,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ],
+        response_format={"type": response_format}
     )
 
     return response.choices[0].message.content
-
-if __name__ == "__main__":
-    while True:
-        prompt = input("Text: ")
-        if prompt == "exit":
-            break
-        print(f"Model response: {chat(prompt)}")

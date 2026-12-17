@@ -1,10 +1,11 @@
 import json
-from prompts import build_prompt
+from prompts import build_prompt, PROMPTS
 from llm_client import chat
 
-def process_input(text):
+def process_input(text, prompt_name="basic"):
+    system_prompt = PROMPTS[prompt_name]
     prompt = build_prompt(text)
-    answer = chat(prompt)
+    answer = chat(system_prompt, prompt, response_format="json_object")
     return json.loads(answer)
 
 if __name__ == '__main__':
@@ -13,7 +14,7 @@ if __name__ == '__main__':
 
     results = []
     for text in texts:
-        result = process_input(text)
+        result = process_input(text, prompt_name="basic")
         results.append(result)
 
         print("Summary: ", result["summary"])
