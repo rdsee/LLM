@@ -8,7 +8,7 @@ model = 'gemini-3.5-flash-lite'
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 
-client = OpenAI(api_key=api_key, base_url=base_url)
+client = OpenAI(api_key=api_key, base_url=base_url, max_retries=5)
 
 def chat(system_prompt, user_prompt, response_format="text"):
     response = client.chat.completions.create(
