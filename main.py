@@ -1,8 +1,10 @@
 import json
+import time
+
 from validation import Answer
 from pydantic import ValidationError
 from openai import APIError
-from prompts import build_prompt, PROMPTS
+from prompts import build_prompt, PROMPTS, ANSWER_PROMPTS
 from llm_client import chat
 
 def process_input(text, prompt_name="basic"):
@@ -10,6 +12,10 @@ def process_input(text, prompt_name="basic"):
     prompt = build_prompt(text)
     answer = chat(system_prompt, prompt, response_format="json_object")
     return Answer.model_validate_json(answer)
+
+def generate_answer(text, category):
+    answer_prompt = ANSWER_PROMPTS[category]
+    return chat(answer_prompt, text)
 
 if __name__ == '__main__':
     with open("texts.json", encoding="utf-8") as file:
@@ -20,6 +26,7 @@ if __name__ == '__main__':
     for text in texts:
         try:
             result = process_input(text, prompt_name="basic")
+            final_answer = generate_answer(text, result.category)
         except ValidationError as error:
             print("Модель вернула ответ не по схеме:")
             print(error)
@@ -30,7 +37,11 @@ if __name__ == '__main__':
             print("-" * 40)
             continue
 
-        results.append(result.model_dump())
+
+        row = result.model_dump()
+        row["final_answer"] = final_answer
+        results.append(row)
+
 
         print("Summary: ", result.summary)
         print("Category: ", result.category)
@@ -44,8 +55,11 @@ if __name__ == '__main__':
         for point in result.key_points:
             print("-", point)
 
-        print("Response:", result.final_answer)
+        print("Intent:", result.intent)
+        print("Answer:", final_answer)
         print("-" * 40)
+
+        time.sleep(3)
 
     with open("results.json", "w", encoding="utf-8") as file:
         json.dump(results, file, ensure_ascii=False, indent=4)

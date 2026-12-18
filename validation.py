@@ -4,8 +4,7 @@ from typing import Literal
 
 class Answer(BaseModel):
     summary: str
-    category: str
+    category: Literal["support", "feedback", "complaint", "sales", "general_question"]
+    intent: str
     sentiment: Literal["positive", "negative", "neutral"]
     key_points: list[str]
-    final_answer: str
-
