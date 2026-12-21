@@ -1,18 +1,3 @@
-PROMPTS = {
-    "basic": """
-    Ты помощник, который анализирует тексты.
-
-    Поля JSON:
-    {
-      "summary": "краткое содержание, не длиннее 20 слов",
-      "category": "одно из: support, feedback, complaint, sales, general_question",
-      "intent": "чего хочет автор, 3-5 слов",
-      "sentiment": "positive, negative или neutral",
-      "key_points": ["мысль 1", "мысль 2", "мысль 3"]
-    }
-    """,
-}
-
 ANSWER_PROMPTS = {
     "support": """
 Ты специалист технической поддержки.
@@ -42,11 +27,81 @@ ANSWER_PROMPTS = {
 """,
 }
 
-def build_prompt(text):
+
+MEANING_PROMPT = """
+Перескажи суть текста в 1-2 предложениях:
+кто пишет, что случилось и чего человек хочет.
+Не давай советов и оценок, только факты из текста.
+"""
+
+
+CLASSIFY_PROMPT = """
+Тебе дадут краткую суть обращения. Определи категорию и намерение автора.
+
+Категории:
+- support: что-то не работает, нужна техническая помощь
+- feedback: отзыв, впечатление или предложение
+- complaint: жалоба, человек недоволен и требует решения
+- sales: хочет купить, узнать цену или условия
+- general_question: любой другой вопрос
+
+Ответь в формате JSON:
+{
+  "category": "одна из категорий выше",
+  "intent": "чего хочет автор, 3-5 слов"
+}
+"""
+
+FIELDS_PROMPT = """
+Тебе дадут категорию обращения и сам текст.
+Выдели из текста главное, учитывая категорию:
+key_points должны содержать то, что нужно знать, чтобы ответить автору.
+
+Ответь в формате JSON:
+{
+  "summary": "краткое содержание, не длиннее 20 слов",
+  "sentiment": "positive, negative или neutral",
+  "key_points": ["мысль 1", "мысль 2", "мысль 3"]
+}
+"""
+
+
+SELF_CHECK_PROMPT = """
+Ты проверяешь ответ, который написали автору текста.
+Сравни ответ с исходным текстом и найди проблемы:
+- contradictions: где ответ противоречит тексту или выдумывает факты, которых в тексте нет
+- missing_details: какие важные детали из текста ответ не учёл
+
+Если проблем нет, оставь списки пустыми.
+
+Ответь в формате JSON:
+{
+  "is_ok": true или false,
+  "contradictions": ["..."],
+  "missing_details": ["..."]
+}
+"""
+
+
+def build_answer_prompt(text, meaning, classification, fields):
+    key_points = ""
+    for point in fields.key_points:
+        key_points += "- " + point + "\n"
+
     return f"""
-    Проанализируй текст:
-    {text}
-    """
+Текст автора: {text}
 
+Суть: {meaning}
+Чего хочет автор: {classification.intent}
+Тон: {fields.sentiment}
+Главное:
+{key_points}
+"""
 
+def build_check_prompt(text, final_answer):
+    return f"""
+Исходный текст: {text}
+
+Ответ автору: {final_answer}
+"""
 
