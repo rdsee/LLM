@@ -82,6 +82,9 @@ SELF_CHECK_PROMPT = """
 }
 """
 
+FALLBACK_ANSWER = "Спасибо за обращение! Сейчас не получилось обработать его автоматически, вам ответит сотрудник."
+
+SHORTEN_PROMPT = "Сократи ответ до 400 символов. Сохрани смысл и важные шаги. Верни только сам ответ."
 
 def build_answer_prompt(text, meaning, classification, fields):
     key_points = ""

@@ -20,4 +20,7 @@ def chat(system_prompt, user_prompt, response_format="text"):
         response_format={"type": response_format}
     )
 
-    return response.choices[0].message.content
+    answer = response.choices[0].message.content
+    if not answer:
+        raise ValueError("Модель вернула пустой ответ")
+    return answer
